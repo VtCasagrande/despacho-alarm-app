@@ -1,6 +1,6 @@
 {
   "name": "despacho-alarm",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "App Windows que avisa 30 min antes do horário de despacho de cada marketplace",
   "main": "dist/main/index.js",
   "author": "Expedicao Sapattu Mania",

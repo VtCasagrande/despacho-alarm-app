@@ -43,8 +43,8 @@ function createDetailWindow(): void {
     return;
   }
   detailWindow = new BrowserWindow({
-    width: 420,
-    height: 520,
+    width: 480,
+    height: 640,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -82,8 +82,8 @@ function createSettingsWindow(section?: SettingsSection): void {
     return;
   }
   settingsWindow = new BrowserWindow({
-    width: 420,
-    height: 420,
+    width: 480,
+    height: 560,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -117,8 +117,8 @@ function showAlertPopup(title: string, body: string): void {
     alertPopupWindow = null;
   }
   alertPopupWindow = new BrowserWindow({
-    width: 380,
-    height: 180,
+    width: 420,
+    height: 240,
     alwaysOnTop: true,
     frame: true,
     title: 'Despacho Alarm',
@@ -217,6 +217,7 @@ async function onReady(): Promise<void> {
   if (!isDev) detailWindow?.hide();
 
   if (app.isPackaged) {
+    autoUpdater.requestHeaders = { Accept: 'application/atom+xml, application/xml, */*' };
     autoUpdater.autoDownload = true;
     autoUpdater.on('update-available', (info: { version?: string }) => {
       dialog.showMessageBox({
