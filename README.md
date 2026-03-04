@@ -73,7 +73,7 @@ Artefatos em `release/`: `Despacho Alarm Setup 1.0.0.exe` (instalador).
 
 ### Atualização automática (GitHub Releases)
 
-O app verifica atualizações em **VitorCasagrande/despacho-alarm-app**. Em **Configurações** há a versão atual e o botão **Verificar atualizações**.
+O app verifica atualizações em **VtCasagrande/despacho-alarm-app**. Em **Configurações** há a versão atual e o botão **Verificar atualizações**.
 
 **Repositório dedicado (evita 404):** O app está configurado para buscar atualizações no repositório **despacho-alarm-app**. Se ainda não existir:
 
@@ -84,7 +84,7 @@ O app verifica atualizações em **VitorCasagrande/despacho-alarm-app**. Em **Co
    git add .
    git commit -m "Despacho Alarm app"
    git branch -M main
-   git remote add origin https://github.com/VitorCasagrande/despacho-alarm-app.git
+   git remote add origin https://github.com/VtCasagrande/despacho-alarm-app.git
    git push -u origin main
    ```
 3. Gere o instalador e publique o primeiro release: `npm run dist` e depois `npm run release:github`.
@@ -102,7 +102,7 @@ Defina `GH_TOKEN` (Personal Access Token do GitHub com permissão `repo`) e rode
 
 **Opção C – Manual**  
 1. Rode `npm run dist`.  
-2. No repositório **VitorCasagrande/despacho-alarm-app**, crie um **Release** com a tag `v1.0.0` (ou a versão atual).  
+2. No repositório **VtCasagrande/despacho-alarm-app**, crie um **Release** com a tag `v1.0.0` (ou a versão atual).  
 3. Anexe ao release: `Despacho Alarm Setup 1.0.0.exe`, `latest.yml` e o arquivo `.blockmap`. O instalador na release precisa estar com o nome **sem espaços** (`Despacho-Alarm-Setup-1.0.0.exe`) para o electron-updater baixar corretamente; renomeie o arquivo ao anexar, se necessário.
 
 ## Funcionamento
