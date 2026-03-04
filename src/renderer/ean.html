@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enviar EAN faltando - Despacho Alarm</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+    h1 { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: #1a1a1a; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; margin-bottom: 12px; }
+    input:focus { outline: none; border-color: #2563eb; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; background: #2563eb; color: #fff; }
+    .btn:hover { background: #1d4ed8; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    #message { font-size: 13px; margin-top: 8px; min-height: 20px; }
+    #message.success { color: #059669; }
+    #message.error { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <h1>Enviar EAN faltando</h1>
+  <input type="text" id="eanInput" placeholder="Passe o código de barras ou digite o EAN" inputmode="numeric" autocomplete="off" />
+  <div class="row">
+    <button type="button" class="btn" id="btnSend">Enviar</button>
+  </div>
+  <div id="message"></div>
+  <script src="ean.js"></script>
+</body>
+</html>

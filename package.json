@@ -1,0 +1,27 @@
+{
+  "name": "despacho-alarm",
+  "version": "1.0.0",
+  "description": "App Windows que avisa 30 min antes do horário de despacho de cada marketplace",
+  "main": "dist/main/index.js",
+  "author": "Expedicao Sapattu Mania",
+  "license": "MIT",
+  "scripts": {
+    "dev": "tsc && electron .",
+    "build": "tsc && electron-builder",
+    "dist": "tsc && electron-builder --win nsis --publish never",
+    "dist:publish": "tsc && electron-builder --win nsis --publish always",
+    "release:github": "./scripts/publish-release.sh",
+    "compile": "tsc"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "electron-store": "^8.1.1",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.5",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.8.3"
+  }
+}

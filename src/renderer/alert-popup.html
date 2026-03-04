@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Despacho Alarm</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 20px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    h2 { margin: 0 0 12px; font-size: 16px; color: #1a1a1a; }
+    p { margin: 0 0 16px; font-size: 14px; color: #374151; line-height: 1.4; }
+    .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; background: #2563eb; color: #fff; }
+    .btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <h2 id="title">Despacho Alarm</h2>
+  <p id="body">—</p>
+  <button type="button" class="btn" id="btnClose">Fechar</button>
+  <script>
+    (function () {
+      const titleEl = document.getElementById('title');
+      const bodyEl = document.getElementById('body');
+      const btnClose = document.getElementById('btnClose');
+      if (window.api && window.api.onAlertContent) {
+        window.api.onAlertContent(function (data) {
+          titleEl.textContent = data.title || 'Despacho Alarm';
+          bodyEl.textContent = data.body || '';
+        });
+      }
+      btnClose.addEventListener('click', function () {
+        if (window.api && window.api.closeAlert) window.api.closeAlert();
+      });
+    })();
+  </script>
+</body>
+</html>
