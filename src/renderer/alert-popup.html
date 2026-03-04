@@ -5,18 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Despacho Alarm</title>
   <style>
+    :root {
+      --bg-page: #f3f3f3;
+      --card-bg: #fff;
+      --text-primary: #1a1a1a;
+      --text-secondary: #374151;
+      --accent: #2563eb;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 4px rgba(0,0,0,0.06);
+    }
     * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 20px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-    h2 { margin: 0 0 12px; font-size: 16px; color: #1a1a1a; }
-    p { margin: 0 0 16px; font-size: 14px; color: #374151; line-height: 1.4; }
-    .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; background: #2563eb; color: #fff; }
+    body { font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 20px; background: var(--bg-page); }
+    .card { background: var(--card-bg); padding: 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+    h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    p { margin: 0 0 16px; font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+    .btn { padding: 10px 20px; border: none; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; cursor: pointer; background: var(--accent); color: #fff; }
     .btn:hover { background: #1d4ed8; }
   </style>
 </head>
 <body>
-  <h2 id="title">Despacho Alarm</h2>
-  <p id="body">—</p>
-  <button type="button" class="btn" id="btnClose">Fechar</button>
+  <div class="card">
+    <h2 id="title">Despacho Alarm</h2>
+    <p id="body">—</p>
+    <button type="button" class="btn" id="btnClose">Fechar</button>
+  </div>
   <script>
     (function () {
       const titleEl = document.getElementById('title');

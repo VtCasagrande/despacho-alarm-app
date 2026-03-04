@@ -1,21 +1,21 @@
 import { app, BrowserWindow, Tray, ipcMain, Notification, dialog, Menu } from 'electron';
 import path from 'path';
 import fs from 'fs';
+import { pathToFileURL } from 'url';
 import dotenv from 'dotenv';
 import { autoUpdater } from 'electron-updater';
 
 dotenv.config();
 
 import { fetchAlarmData } from './api';
-import { createTray, updateTrayTooltip } from './tray';
+import { createTray, updateTrayTooltip, setTrayIcon } from './tray';
 import { checkAndFireNotifications } from './alarms';
-import { getSettings, setSettings } from './store';
+import { getSettings, setSettings, setTrayIconPath } from './store';
 import type { AlarmItem } from './store';
 
 let detailWindow: BrowserWindow | null = null;
 let settingsWindow: BrowserWindow | null = null;
 let alertPopupWindow: BrowserWindow | null = null;
-let eanWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let pollInterval: ReturnType<typeof setInterval> | null = null;
 let tooltipInterval: ReturnType<typeof setInterval> | null = null;
@@ -23,6 +23,7 @@ let tooltipInterval: ReturnType<typeof setInterval> | null = null;
 let lastData: AlarmItem[] = [];
 let lastSync: Date | null = null;
 let isOffline = false;
+let isQuitting = false;
 
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
 
@@ -54,8 +55,10 @@ function createDetailWindow(): void {
   detailWindow.loadFile(path.join(__dirname, '../../src/renderer/detail.html'));
   detailWindow.on('closed', () => { detailWindow = null; });
   detailWindow.on('close', (e) => {
-    e.preventDefault();
-    detailWindow?.hide();
+    if (!isQuitting) {
+      e.preventDefault();
+      detailWindow?.hide();
+    }
   });
   detailWindow.once('ready-to-show', () => {
     detailWindow?.show();
@@ -66,15 +69,21 @@ function createDetailWindow(): void {
   });
 }
 
-function createSettingsWindow(): void {
+type SettingsSection = 'general' | 'ean';
+
+function createSettingsWindow(section?: SettingsSection): void {
+  const settingsPath = path.join(__dirname, '../../src/renderer/settings.html');
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     settingsWindow.show();
     settingsWindow.focus();
+    if (section === 'ean') {
+      settingsWindow.webContents.send('show-section', 'ean');
+    }
     return;
   }
   settingsWindow = new BrowserWindow({
-    width: 400,
-    height: 380,
+    width: 420,
+    height: 420,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -82,30 +91,13 @@ function createSettingsWindow(): void {
     },
     show: false,
   });
-  settingsWindow.loadFile(path.join(__dirname, '../../src/renderer/settings.html'));
+  if (section === 'ean') {
+    settingsWindow.loadURL(pathToFileURL(settingsPath).href + '#ean');
+  } else {
+    settingsWindow.loadFile(settingsPath);
+  }
   settingsWindow.on('closed', () => { settingsWindow = null; });
   settingsWindow.once('ready-to-show', () => settingsWindow?.show());
-}
-
-function createEanWindow(): void {
-  if (eanWindow && !eanWindow.isDestroyed()) {
-    eanWindow.show();
-    eanWindow.focus();
-    return;
-  }
-  eanWindow = new BrowserWindow({
-    width: 400,
-    height: 220,
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-      preload: path.join(__dirname, '../preload/index.js'),
-    },
-    show: false,
-  });
-  eanWindow.loadFile(path.join(__dirname, '../../src/renderer/ean.html'));
-  eanWindow.on('closed', () => { eanWindow = null; });
-  eanWindow.once('ready-to-show', () => eanWindow?.show());
 }
 
 function sendToDetail(channel: string, payload: unknown): void {
@@ -213,7 +205,10 @@ async function onReady(): Promise<void> {
     }
   } catch (_) {}
 
-  tray = createTray(showMainWindow, createSettingsWindow, createEanWindow);
+  tray = createTray(showMainWindow, () => createSettingsWindow(), () => createSettingsWindow('ean'), () => {
+    isQuitting = true;
+    app.quit();
+  });
   updateTrayTooltip([], null, true);
 
   startPolling();
@@ -260,6 +255,30 @@ ipcMain.handle('check-for-updates', async () => {
     return { updateAvailable: false, message: (e instanceof Error ? e.message : String(e)) || 'Erro ao verificar.' };
   }
 });
+ipcMain.handle('choose-tray-icon', async () => {
+  const win = (settingsWindow && !settingsWindow.isDestroyed()) ? settingsWindow : (detailWindow && !detailWindow.isDestroyed()) ? detailWindow : null;
+  const result = await dialog.showOpenDialog(win as Electron.BrowserWindow, {
+    title: 'Escolher ícone do tray',
+    filters: [{ name: 'Imagens', extensions: ['png', 'ico', 'jpg', 'jpeg'] }],
+    properties: ['openFile'],
+  });
+  if (result.canceled || !result.filePaths?.length) {
+    return { ok: false, error: 'Nenhum arquivo selecionado.' };
+  }
+  const src = result.filePaths[0];
+  const ext = path.extname(src).toLowerCase() || '.png';
+  const dest = path.join(app.getPath('userData'), `tray-icon${ext}`);
+  try {
+    fs.copyFileSync(src, dest);
+    setTrayIconPath(dest);
+    setTrayIcon(dest);
+    return { ok: true };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { ok: false, error: msg };
+  }
+});
+
 ipcMain.handle('get-settings', () => getSettings());
 ipcMain.handle('set-settings', (_e, settings: { intervalSeconds?: number; notifyAtrasado?: boolean }) => {
   setSettings(settings);
@@ -284,7 +303,7 @@ ipcMain.handle('open-settings', () => {
   createSettingsWindow();
 });
 ipcMain.handle('open-ean-window', () => {
-  createEanWindow();
+  createSettingsWindow('ean');
 });
 ipcMain.handle('submit-ean', async (_e, ean: string) => {
   const trimmed = typeof ean === 'string' ? ean.trim() : '';

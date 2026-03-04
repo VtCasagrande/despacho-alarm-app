@@ -17,6 +17,10 @@ contextBridge.exposeInMainWorld('api', {
   closeAlert: () => ipcRenderer.send('alert-close'),
   openSettings: () => ipcRenderer.invoke('open-settings'),
   openEanWindow: () => ipcRenderer.invoke('open-ean-window'),
+  onShowSection: (cb: (section: string) => void) => {
+    ipcRenderer.on('show-section', (_e, section: string) => cb(section));
+  },
   submitEan: (ean: string) => ipcRenderer.invoke('submit-ean', ean),
   quit: () => ipcRenderer.invoke('quit'),
+  chooseTrayIcon: () => ipcRenderer.invoke('choose-tray-icon') as Promise<{ ok: boolean; error?: string }>,
 });

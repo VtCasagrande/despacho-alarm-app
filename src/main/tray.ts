@@ -1,6 +1,8 @@
 import { Tray, nativeImage, Menu } from 'electron';
 import path from 'path';
+import fs from 'fs';
 import type { AlarmItem } from './store';
+import { getTrayIconPath } from './store';
 import { buildTooltipText } from './alarms';
 
 const TRAY_ICON_BASE64 =
@@ -13,7 +15,7 @@ const BELL_ICON_DATA_URL = 'data:image/svg+xml;base64,' + Buffer.from(BELL_ICON_
 
 let tray: Tray | null = null;
 
-export function createTray(showWindow: () => void, openSettings: () => void, openEanWindow?: () => void): Tray {
+function getDefaultTrayIcon(): Electron.NativeImage {
   const iconPath = path.join(__dirname, '../../assets/icon.png');
   let icon = nativeImage.createFromPath(iconPath);
   if (icon.isEmpty()) {
@@ -22,7 +24,25 @@ export function createTray(showWindow: () => void, openSettings: () => void, ope
   if (icon.isEmpty()) {
     icon = nativeImage.createFromDataURL(`data:image/png;base64,${TRAY_ICON_BASE64}`);
   }
-  tray = new Tray(icon.resize({ width: 16, height: 16 }));
+  return icon.resize({ width: 16, height: 16 });
+}
+
+function getTrayIconImage(): Electron.NativeImage {
+  const savedPath = getTrayIconPath();
+  if (savedPath && fs.existsSync(savedPath)) {
+    const img = nativeImage.createFromPath(savedPath).resize({ width: 16, height: 16 });
+    if (!img.isEmpty()) return img;
+  }
+  return getDefaultTrayIcon();
+}
+
+export function createTray(
+  showWindow: () => void,
+  openSettings: () => void,
+  openEanWindow: (() => void) | undefined,
+  onQuit: () => void
+): Tray {
+  tray = new Tray(getTrayIconImage());
 
   const menuItems: Electron.MenuItemConstructorOptions[] = [
     { label: 'Abrir', click: showWindow },
@@ -31,7 +51,7 @@ export function createTray(showWindow: () => void, openSettings: () => void, ope
   if (openEanWindow) {
     menuItems.push({ label: 'Enviar EAN faltando', click: openEanWindow });
   }
-  menuItems.push({ type: 'separator' }, { label: 'Sair', role: 'quit' });
+  menuItems.push({ type: 'separator' }, { label: 'Sair', click: onQuit });
   tray.setContextMenu(Menu.buildFromTemplate(menuItems));
 
   tray.on('click', showWindow);
@@ -49,4 +69,11 @@ export function updateTrayTooltip(
 
 export function getTray(): Tray | null {
   return tray;
+}
+
+export function setTrayIcon(imagePath: string): void {
+  if (!tray) return;
+  const img = nativeImage.createFromPath(imagePath).resize({ width: 16, height: 16 });
+  if (img.isEmpty()) return;
+  tray.setImage(img);
 }

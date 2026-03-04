@@ -3,6 +3,7 @@ import Store from 'electron-store';
 type StoreShape = {
   cache?: { data: AlarmItem[]; at: number };
   settings?: { intervalSeconds: number; notifyAtrasado: boolean };
+  trayIconPath?: string;
 };
 
 const store = new Store<StoreShape>({ name: 'despacho-alarm' }) as Store<StoreShape> & {
@@ -48,4 +49,14 @@ export function getSettings(): AppSettings {
 export function setSettings(settings: Partial<AppSettings>): void {
   const current = getSettings();
   store.set(SETTINGS_KEY, { ...current, ...settings });
+}
+
+const TRAY_ICON_PATH_KEY = 'trayIconPath';
+
+export function getTrayIconPath(): string | undefined {
+  return store.get(TRAY_ICON_PATH_KEY) as string | undefined;
+}
+
+export function setTrayIconPath(path: string): void {
+  store.set(TRAY_ICON_PATH_KEY, path);
 }
